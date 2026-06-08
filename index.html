@@ -1,1 +1,1213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Join us for an unforgettable evening celebrating Mane's 30th Birthday and Amelie's First Tooth at Florence Restaurant.">
+    <title>Mane’s 30th & Amelie’s First Tooth | Luxury Celebration</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
 
+    <style>
+        /* =========================================
+           CSS VARIABLES & RESET
+           ========================================= */
+        :root {
+            --navy: #001F54;
+            --navy-dark: #000a1f;
+            --lemon: #FFF44F;
+            --gold: #FFD700;
+            --white: #FFFFFF;
+            --cream: #FFFDF5;
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 215, 0, 0.2);
+            --transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: var(--navy);
+            color: var(--cream);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        h1, h2, h3, h4 {
+            font-family: 'Playfair Display', serif;
+            font-weight: 600;
+        }
+
+        /* =========================================
+           UTILITY & ANIMATION CLASSES
+           ========================================= */
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+        }
+
+        .text-gold { color: var(--gold); }
+        .text-lemon { color: var(--lemon); }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+
+        @keyframes shimmer {
+            0% { background-position: -200% center; }
+            100% { background-position: 200% center; }
+        }
+
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 20px rgba(255, 215, 0, 0.3); }
+            50% { box-shadow: 0 0 40px rgba(255, 215, 0, 0.6); }
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* =========================================
+           SCROLL PROGRESS & MOUSE GLOW
+           ========================================= */
+        #scroll-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--gold), var(--lemon));
+            width: 0%;
+            z-index: 10000;
+            transition: width 0.1s;
+        }
+
+        #mouse-glow {
+            position: fixed;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(255, 215, 0, 0.08) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+            transform: translate(-50%, -50%);
+            z-index: 1;
+            transition: opacity 0.3s;
+        }
+
+        /* =========================================
+           PARTICLE SYSTEM
+           ========================================= */
+        #particles-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 2;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            opacity: 0.6;
+            animation: floatUp linear infinite;
+        }
+
+        .particle.star { color: var(--gold); font-size: 12px; }
+        .particle.heart { color: var(--lemon); font-size: 16px; }
+        .particle.balloon { 
+            width: 20px; height: 25px; 
+            background: var(--gold); 
+            border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+            position: relative;
+        }
+        .particle.balloon::after {
+            content: ''; position: absolute; bottom: -10px; left: 50%; 
+            width: 1px; height: 10px; background: var(--gold); transform: translateX(-50%);
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.8; }
+            90% { opacity: 0.8; }
+            100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* =========================================
+           HERO SECTION
+           ========================================= */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 2rem;
+            position: relative;
+            background: radial-gradient(ellipse at center, #002a6e 0%, var(--navy) 50%, var(--navy-dark) 100%);
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: conic-gradient(from 0deg, transparent, rgba(255, 215, 0, 0.03), transparent 30%);
+            animation: rotate 20s linear infinite;
+        }
+
+        @keyframes rotate { 100% { transform: rotate(360deg); } }
+
+        .hero-content {
+            position: relative;
+            z-index: 10;
+            max-width: 900px;
+        }
+
+        .hero-badge {
+            display: inline-block;
+            padding: 0.5rem 1.5rem;
+            border: 1px solid var(--gold);
+            color: var(--gold);
+            font-size: 0.85rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-bottom: 2rem;
+            border-radius: 50px;
+            animation: fadeUp 1s ease-out both;
+        }
+
+        .hero h1 {
+            font-size: clamp(2.5rem, 6vw, 5rem);
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+            background: linear-gradient(90deg, var(--white), var(--gold), var(--lemon), var(--white));
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: fadeUp 1s ease-out 0.2s both, shimmer 5s linear infinite;
+        }
+
+        .hero-subtitle {
+            font-size: clamp(1rem, 2vw, 1.25rem);
+            color: rgba(255, 253, 245, 0.8);
+            max-width: 600px;
+            margin: 0 auto 3rem;
+            font-weight: 300;
+            animation: fadeUp 1s ease-out 0.4s both;
+        }
+
+        .hero-info-card {
+            display: inline-flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 2rem;
+            padding: 1.5rem 3rem;
+            margin-bottom: 2.5rem;
+            animation: fadeUp 1s ease-out 0.6s both;
+        }
+
+        .hero-info-item {
+            text-align: center;
+        }
+
+        .hero-info-item i {
+            font-size: 1.5rem;
+            color: var(--gold);
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        .hero-info-item span {
+            display: block;
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+            color: var(--cream);
+        }
+
+        .btn-luxury {
+            display: inline-block;
+            padding: 1.2rem 3rem;
+            background: linear-gradient(135deg, var(--gold), #e6c200);
+            color: var(--navy);
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 600;
+            font-size: 1rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            text-decoration: none;
+            border-radius: 50px;
+            border: none;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            transition: var(--transition);
+            animation: fadeUp 1s ease-out 0.8s both, pulse-glow 3s infinite;
+        }
+
+        .btn-luxury::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            transition: 0.5s;
+        }
+
+        .btn-luxury:hover::before {
+            left: 100%;
+        }
+
+        .btn-luxury:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px rgba(255, 215, 0, 0.4);
+        }
+
+        /* =========================================
+           COUNTDOWN SECTION
+           ========================================= */
+        .countdown-section {
+            padding: 6rem 2rem;
+            text-align: center;
+            position: relative;
+            z-index: 10;
+        }
+
+        .countdown-grid {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+            margin-top: 3rem;
+        }
+
+        .countdown-card {
+            width: 120px;
+            height: 140px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            border: 1px solid rgba(255, 244, 79, 0.3);
+            animation: pulse-glow 4s infinite;
+        }
+
+        .countdown-number {
+            font-family: 'Playfair Display', serif;
+            font-size: 3rem;
+            color: var(--lemon);
+            line-height: 1;
+        }
+
+        .countdown-label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-top: 0.5rem;
+            color: var(--cream);
+        }
+
+        /* =========================================
+           CELEBRATION SECTIONS (Mane & Amelie)
+           ========================================= */
+        .celebration-section {
+            padding: 6rem 2rem;
+            position: relative;
+            z-index: 10;
+        }
+
+        .celebration-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: center;
+        }
+
+        .celebration-text h2 {
+            font-size: clamp(2rem, 4vw, 3rem);
+            margin-bottom: 1.5rem;
+            color: var(--gold);
+        }
+
+        .celebration-text p {
+            font-size: 1.1rem;
+            color: rgba(255, 253, 245, 0.8);
+            margin-bottom: 2rem;
+            line-height: 1.8;
+        }
+
+        .celebration-visual {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        .illustration-container {
+            width: 100%;
+            max-width: 400px;
+            aspect-ratio: 1;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .illustration-container svg {
+            width: 80%;
+            height: 80%;
+            filter: drop-shadow(0 0 20px rgba(255, 215, 0, 0.3));
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .floating-element {
+            position: absolute;
+            animation: float 4s ease-in-out infinite;
+        }
+
+        .floating-element:nth-child(2) { animation-delay: 1s; top: 10%; right: 10%; }
+        .floating-element:nth-child(3) { animation-delay: 2s; bottom: 20%; left: 5%; }
+
+        /* Reversed layout for Amelie */
+        .celebration-container.reverse {
+            direction: rtl;
+        }
+        .celebration-container.reverse > * {
+            direction: ltr;
+        }
+
+        /* =========================================
+           EVENT DETAILS SECTION
+           ========================================= */
+        .details-section {
+            padding: 6rem 2rem;
+            background: linear-gradient(to bottom, var(--navy), var(--navy-dark));
+            position: relative;
+            z-index: 10;
+        }
+
+        .details-grid {
+            max-width: 1000px;
+            margin: 3rem auto 0;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+        }
+
+        .detail-card {
+            padding: 3rem 2rem;
+            text-align: center;
+            transition: var(--transition);
+        }
+
+        .detail-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--gold);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4), 0 0 30px rgba(255, 215, 0, 0.1);
+        }
+
+        .detail-card i {
+            font-size: 2.5rem;
+            color: var(--gold);
+            margin-bottom: 1.5rem;
+        }
+
+        .detail-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+            color: var(--white);
+        }
+
+        .detail-card p {
+            color: var(--lemon);
+            font-size: 1.1rem;
+            font-weight: 500;
+        }
+
+        /* =========================================
+           PHOTO GALLERY
+           ========================================= */
+        .gallery-section {
+            padding: 6rem 2rem;
+            position: relative;
+            z-index: 10;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+
+        .section-header h2 {
+            font-size: clamp(2rem, 4vw, 3rem);
+            color: var(--gold);
+            margin-bottom: 1rem;
+        }
+
+        .section-header .divider {
+            width: 80px;
+            height: 2px;
+            background: var(--gold);
+            margin: 0 auto;
+        }
+
+        .gallery-grid {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .gallery-item {
+            position: relative;
+            overflow: hidden;
+            border-radius: 15px;
+            cursor: pointer;
+            aspect-ratio: 4/5;
+            border: 1px solid var(--glass-border);
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.6s ease;
+        }
+
+        .gallery-item:hover img {
+            transform: scale(1.1);
+        }
+
+        .gallery-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(0, 31, 84, 0.8), transparent);
+            display: flex;
+            align-items: flex-end;
+            padding: 2rem;
+            opacity: 0;
+            transition: var(--transition);
+        }
+
+        .gallery-item:hover .gallery-overlay {
+            opacity: 1;
+        }
+
+        /* Lightbox */
+        .lightbox {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 10, 31, 0.95);
+            z-index: 10000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+            backdrop-filter: blur(10px);
+        }
+
+        .lightbox.active {
+            display: flex;
+            animation: fadeUp 0.3s ease;
+        }
+
+        .lightbox img {
+            max-width: 90%;
+            max-height: 90vh;
+            border-radius: 10px;
+            box-shadow: 0 0 50px rgba(255, 215, 0, 0.2);
+        }
+
+        .lightbox-close {
+            position: absolute;
+            top: 2rem;
+            right: 2rem;
+            font-size: 2rem;
+            color: var(--gold);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .lightbox-close:hover {
+            transform: rotate(90deg);
+            color: var(--lemon);
+        }
+
+        /* =========================================
+           RSVP SECTION
+           ========================================= */
+        .rsvp-section {
+            padding: 6rem 2rem;
+            position: relative;
+            z-index: 10;
+        }
+
+        .rsvp-container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 3rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+            position: relative;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            color: var(--gold);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 1rem 1.5rem;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 215, 0, 0.2);
+            border-radius: 10px;
+            color: var(--white);
+            font-family: 'Montserrat', sans-serif;
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--gold);
+            background: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.1);
+        }
+
+        .form-control::placeholder {
+            color: rgba(255, 253, 245, 0.4);
+        }
+
+        textarea.form-control {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 1.2rem;
+            background: transparent;
+            border: 2px solid var(--gold);
+            color: var(--gold);
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 600;
+            font-size: 1rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-submit:hover {
+            background: var(--gold);
+            color: var(--navy);
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.4);
+        }
+
+        .success-message {
+            display: none;
+            text-align: center;
+            padding: 2rem;
+            color: var(--lemon);
+        }
+
+        .success-message i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: var(--gold);
+        }
+
+        /* =========================================
+           FOOTER
+           ========================================= */
+        footer {
+            background: var(--navy-dark);
+            padding: 4rem 2rem 2rem;
+            text-align: center;
+            position: relative;
+            z-index: 10;
+            border-top: 1px solid rgba(255, 215, 0, 0.1);
+        }
+
+        .footer-message {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            color: var(--cream);
+            margin-bottom: 2rem;
+            font-style: italic;
+        }
+
+        .footer-divider {
+            width: 100px;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--gold), transparent);
+            margin: 0 auto 2rem;
+        }
+
+        .social-icons {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .social-icons a {
+            width: 45px;
+            height: 45px;
+            border: 1px solid rgba(255, 215, 0, 0.3);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--gold);
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        .social-icons a:hover {
+            background: var(--gold);
+            color: var(--navy);
+            transform: translateY(-5px);
+        }
+
+        .copyright {
+            font-size: 0.85rem;
+            color: rgba(255, 253, 245, 0.5);
+        }
+
+        /* =========================================
+           RESPONSIVE DESIGN
+           ========================================= */
+        @media (max-width: 768px) {
+            .celebration-container,
+            .celebration-container.reverse {
+                grid-template-columns: 1fr;
+                direction: ltr;
+                text-align: center;
+                gap: 2rem;
+            }
+
+            .countdown-card {
+                width: 80px;
+                height: 100px;
+            }
+
+            .countdown-number {
+                font-size: 2rem;
+            }
+
+            .hero-info-card {
+                flex-direction: column;
+                gap: 1.5rem;
+            }
+
+            .rsvp-container {
+                padding: 2rem 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Scroll Progress Indicator -->
+    <div id="scroll-progress"></div>
+
+    <!-- Mouse Follow Glow Effect -->
+    <div id="mouse-glow"></div>
+
+    <!-- Particle Container -->
+    <div id="particles-container"></div>
+
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+        <div class="hero-content">
+            <div class="hero-badge">You Are Cordially Invited</div>
+            <h1>Mane’s 30th Birthday<br>&<br>Amelie’s First Tooth</h1>
+            <p class="hero-subtitle">
+                Join us for an unforgettable evening as we celebrate two beautiful milestones surrounded by family, love, and joy.
+            </p>
+            
+            <div class="hero-info-card glass-card">
+                <div class="hero-info-item">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <span>Florence Restaurant</span>
+                </div>
+                <div class="hero-info-item">
+                    <i class="fas fa-calendar-alt"></i>
+                    <span>June 20, 2026</span>
+                </div>
+                <div class="hero-info-item">
+                    <i class="fas fa-clock"></i>
+                    <span>19:00</span>
+                </div>
+            </div>
+
+            <a href="#rsvp" class="btn-luxury">Celebrate With Us</a>
+        </div>
+        <!-- Decorative background elements -->
+        <div style="position: absolute; bottom: -50px; left: 50%; transform: translateX(-50%); width: 200%; height: 200px; background: radial-gradient(ellipse at center, rgba(255,215,0,0.1) 0%, transparent 70%); pointer-events: none;"></div>
+    </section>
+
+    <!-- Countdown Section -->
+    <section class="countdown-section">
+        <div class="reveal">
+            <h2 class="text-gold" style="font-size: 2rem; margin-bottom: 1rem;">The Celebration Begins In</h2>
+            <div class="divider" style="width: 60px; height: 2px; background: var(--gold); margin: 0 auto;"></div>
+        </div>
+        
+        <div class="countdown-grid reveal" id="countdown">
+            <div class="countdown-card glass-card">
+                <span class="countdown-number" id="days">00</span>
+                <span class="countdown-label">Days</span>
+            </div>
+            <div class="countdown-card glass-card">
+                <span class="countdown-number" id="hours">00</span>
+                <span class="countdown-label">Hours</span>
+            </div>
+            <div class="countdown-card glass-card">
+                <span class="countdown-number" id="minutes">00</span>
+                <span class="countdown-label">Minutes</span>
+            </div>
+            <div class="countdown-card glass-card">
+                <span class="countdown-number" id="seconds">00</span>
+                <span class="countdown-label">Seconds</span>
+            </div>
+        </div each>
+    </section>
+
+    <!-- Mane's 30th Celebration -->
+    <section class="celebration-section">
+        <div class="celebration-container reveal">
+            <div class="celebration-text">
+                <h2>Celebrating 30 Wonderful Years</h2>
+                <p>Three decades of laughter, growth, and unforgettable memories. Join us in honoring Mane as she steps into this fabulous new chapter with elegance, grace, and the people who matter most.</p>
+                <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                    <span style="padding: 0.5rem 1rem; border: 1px solid var(--gold); border-radius: 20px; font-size: 0.9rem; color: var(--gold);">Elegant Evening</span>
+                    <span style="padding: 0.5rem 1rem; border: 1px solid var(--gold); border-radius: 20px; font-size: 0.9rem; color: var(--gold);">Gourmet Dining</span>
+                    <span style="padding: 0.5rem 1rem; border: 1px solid var(--gold); border-radius: 20px; font-size: 0.9rem; color: var(--gold);">Live Music</span>
+                </div>
+            </div>
+            <div class="celebration-visual">
+                <div class="illustration-container">
+                    <!-- Elegant Cake SVG -->
+                    <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="100" cy="100" r="90" fill="rgba(255,215,0,0.05)" stroke="rgba(255,215,0,0.2)" stroke-width="1"/>
+                        <path d="M60 140 L60 110 Q60 100 70 100 L130 100 Q140 100 140 110 L140 140 Q140 150 130 150 L70 150 Q60 150 60 140 Z" fill="#FFFDF5" stroke="#FFD700" stroke-width="2"/>
+                        <path d="M70 100 L70 70 Q70 60 80 60 L120 60 Q130 60 130 70 L130 100" fill="#FFFDF5" stroke="#FFD700" stroke-width="2"/>
+                        <path d="M85 60 L85 45 Q85 40 90 40 L90 40 Q95 40 95 45 L95 60" fill="#FFF44F" stroke="#FFD700" stroke-width="1"/>
+                        <path d="M105 60 L105 45 Q105 40 110 40 L110 40 Q115 40 115 45 L115 60" fill="#FFF44F" stroke="#FFD700" stroke-width="1"/>
+                        <circle cx="90" cy="38" r="3" fill="#FFD700">
+                            <animate attributeName="opacity" values="1;0.3;1" dur="2s" repeatCount="indefinite"/>
+                        </circle>
+                        <circle cx="110" cy="38" r="3" fill="#FFD700">
+                            <animate attributeName="opacity" values="1;0.3;1" dur="2s" repeatCount="indefinite" begin="1s"/>
+                        </circle>
+                        <text x="100" y="130" font-family="Playfair Display" font-size="24" fill="#001F54" text-anchor="middle" font-weight="bold">30</text>
+                    </svg>
+                    <div class="floating-element" style="color: var(--gold); font-size: 2rem;"><i class="fas fa-star"></i></div>
+                    <div class="floating-element" style="color: var(--lemon); font-size: 1.5rem;"><i class="fas fa-glass-cheers"></i></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Amelie's First Tooth -->
+    <section class="celebration-section" style="background: rgba(0,0,0,0.1);">
+        <div class="celebration-container reverse reveal">
+            <div class="celebration-text">
+                <h2>Amelie’s First Little Milestone</h2>
+                <p>A tiny tooth, a massive celebration! We are overjoyed to celebrate Amelie's first precious milestone. Surrounded by warmth and wonder, we welcome this sweet moment with open hearts and sparkling smiles.</p>
+                <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                    <span style="padding: 0.5rem 1rem; border: 1px solid var(--lemon); border-radius: 20px; font-size: 0.9rem; color: var(--lemon);">Sweet Treats</span>
+                    <span style="padding: 0.5rem 1rem; border: 1px solid var(--lemon); border-radius: 20px; font-size: 0.9rem; color: var(--lemon);">Family Joy</span>
+                </div>
+            </div>
+            <div class="celebration-visual">
+                <div class="illustration-container">
+                    <!-- Cute Tooth SVG -->
+                    <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="100" cy="100" r="90" fill="rgba(255,244,79,0.05)" stroke="rgba(255,244,79,0.2)" stroke-width="1"/>
+                        <path d="M70 60 Q100 40 130 60 Q150 75 140 110 Q135 140 120 160 Q110 175 100 160 Q90 175 80 160 Q65 140 60 110 Q50 75 70 60 Z" fill="#FFFDF5" stroke="#FFF44F" stroke-width="2"/>
+                        <path d="M85 80 Q100 70 115 80" stroke="#FFD700" stroke-width="2" fill="none" opacity="0.5"/>
+                        <circle cx="80" cy="95" r="3" fill="#FFD700" opacity="0.6"/>
+                        <circle cx="120" cy="95" r="3" fill="#FFD700" opacity="0.6"/>
+                        <path d="M90 110 Q100 120 110 110" stroke="#FFD700" stroke-width="2" fill="none" opacity="0.6"/>
+                        <!-- Sparkles -->
+                        <path d="M140 50 L145 60 L155 65 L145 70 L140 80 L135 70 L125 65 L135 60 Z" fill="#FFF44F">
+                            <animate attributeName="opacity" values="0;1;0" dur="3s" repeatCount="indefinite"/>
+                        </path>
+                        <path d="M50 130 L53 136 L59 139 L53 142 L50 148 L47 142 L41 139 L47 136 Z" fill="#FFF44F">
+                            <animate attributeName="opacity" values="0;1;0" dur="3s" repeatCount="indefinite" begin="1.5s"/>
+                        </path>
+                    </svg>
+                    <div class="floating-element" style="color: var(--lemon); font-size: 1.5rem;"><i class="fas fa-heart"></i></div>
+                    <div class="floating-element" style="color: var(--gold); font-size: 1.2rem;"><i class="fas fa-cloud"></i></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Event Details -->
+    <section class="details-section">
+        <div class="section-header reveal">
+            <h2>Event Details</h2>
+            <div class="divider"></div>
+        </div>
+        <div class="details-grid">
+            <div class="detail-card glass-card reveal">
+                <i class="fas fa-calendar-day"></i>
+                <h3>Date</h3>
+                <p>June 20, 2026</p>
+            </div>
+            <div class="detail-card glass-card reveal">
+                <i class="fas fa-clock"></i>
+                <h3>Time</h3>
+                <p>19:00 o'clock</p>
+            </div>
+            <div class="detail-card glass-card reveal">
+                <i class="fas fa-utensils"></i>
+                <h3>Location</h3>
+                <p>Florence Restaurant</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Photo Gallery -->
+    <section class="gallery-section">
+        <div class="section-header reveal">
+            <h2>Captured Moments</h2>
+            <div class="divider"></div>
+        </div>
+        <div class="gallery-grid">
+            <div class="gallery-item reveal" onclick="openLightbox(this)">
+                <img src="https://images.unsplash.com/photo-1530103862676-de3c9a59af57?w=600&h=800&fit=crop" alt="Elegant Celebration">
+                <div class="gallery-overlay">
+                    <span style="color: var(--gold); font-family: 'Playfair Display'; font-size: 1.2rem;">Elegant Evenings</span>
+                </div>
+            </div>
+            <div class="gallery-item reveal" onclick="openLightbox(this)">
+                <img src="https://images.unsplash.com/photo-1527529482837-4698179dc6ce?w=600&h=800&fit=crop" alt="Luxury Details">
+                <div class="gallery-overlay">
+                    <span style="color: var(--gold); font-family: 'Playfair Display'; font-size: 1.2rem;">Luxury Details</span>
+                </div>
+            </div>
+            <div class="gallery-item reveal" onclick="openLightbox(this)">
+                <img src="https://images.unsplash.com/photo-1513151233558-d860c5398176?w=600&h=800&fit=crop" alt="Joyful Moments">
+                <div class="gallery-overlay">
+                    <span style="color: var(--gold); font-family: 'Playfair Display'; font-size: 1.2rem;">Joyful Moments</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Lightbox -->
+    <div class="lightbox" id="lightbox" onclick="closeLightbox()">
+        <span class="lightbox-close">&times;</span>
+        <img id="lightbox-img" src="" alt="Gallery Preview">
+    </div>
+
+    <!-- RSVP Section -->
+    <section class="rsvp-section" id="rsvp">
+        <div class="section-header reveal">
+            <h2>Reserve Your Place</h2>
+            <div class="divider"></div>
+            <p style="margin-top: 1rem; color: rgba(255,253,245,0.7);">Kindly respond by June 1, 2026</p>
+        </div>
+        
+        <div class="rsvp-container glass-card reveal">
+            <form id="rsvpForm" onsubmit="handleRSVP(event)">
+                <div class="form-group">
+                    <label for="name">Full Name</label>
+                    <input type="text" id="name" class="form-control" required placeholder="Enter your full name">
+                </div>
+                <div class="form-group">
+                    <label for="phone">Phone Number</label>
+                    <input type="tel" id="phone" class="form-control" required placeholder="Enter your phone number">
+                </div>
+                <div class="form-group">
+                    <label for="guests">Number of Guests</label>
+                    <select id="guests" class="form-control" required>
+                        <option value="" disabled selected>Select number of guests</option>
+                        <option value="1">1 Guest</option>
+                        <option value="2">2 Guests</option>
+                        <option value="3">3 Guests</option>
+                        <option value="4">4 Guests</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="message">Special Message or Dietary Requirements</label>
+                    <textarea id="message" class="form-control" placeholder="Share any special requests..."></textarea>
+                </div>
+                <button type="submit" class="btn-submit">Reserve My Place</button>
+            </form>
+            
+            <div class="success-message" id="successMessage">
+                <i class="fas fa-check-circle"></i>
+                <h3 style="color: var(--gold); margin-bottom: 0.5rem;">Reservation Confirmed!</h3>
+                <p>Thank you for joining us. We look forward to celebrating with you.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <p class="footer-message">"We look forward to celebrating this special day with you."</p>
+        <div class="footer-divider"></div>
+        <div class="social-icons">
+            <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+            <a href="#" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+            <a href="#" aria-label="Email"><i class="fas fa-envelope"></i></a>
+        </div>
+        <p class="copyright">&copy; 2026 Mane & Amelie Celebration. Designed with elegance.</p>
+    </footer>
+
+    <!-- JavaScript -->
+    <script>
+        // =========================================
+        // 1. CONFETTI EXPLOSION ON LOAD
+        // =========================================
+        window.addEventListener('load', () => {
+            const duration = 3000;
+            const end = Date.now() + duration;
+
+            (function frame() {
+                confetti({
+                    particleCount: 3,
+                    angle: 60,
+                    spread: 55,
+                    origin: { x: 0 },
+                    colors: ['#FFD700', '#FFF44F', '#FFFFFF']
+                });
+                confetti({
+                    particleCount: 3,
+                    angle: 120,
+                    spread: 55,
+                    origin: { x: 1 },
+                    colors: ['#FFD700', '#FFF44F', '#FFFFFF']
+                });
+
+                if (Date.now() < end) {
+                    requestAnimationFrame(frame);
+                }
+            }());
+        });
+
+        // =========================================
+        // 2. COUNTDOWN TIMER
+        // =========================================
+        const targetDate = new Date('2026-06-20T19:00:00').getTime();
+
+        function updateCountdown() {
+            const now = new Date().getTime();
+            const distance = targetDate - now;
+
+            if (distance < 0) {
+                document.getElementById('countdown').innerHTML = '<div class="countdown-card glass-card" style="width: auto; padding: 0 2rem;"><span class="countdown-number" style="font-size: 2rem;">The Celebration Has Begun!</span></div>';
+                return;
+            }
+
+            const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+            document.getElementById('days').textContent = String(days).padStart(2, '0');
+            document.getElementById('hours').textContent = String(hours).padStart(2, '0');
+            document.getElementById('minutes').textContent = String(minutes).padStart(2, '0');
+            document.getElementById('seconds').textContent = String(seconds).padStart(2, '0');
+        }
+
+        setInterval(updateCountdown, 1000);
+        updateCountdown();
+
+        // =========================================
+        // 3. SCROLL PROGRESS INDICATOR
+        // =========================================
+        window.addEventListener('scroll', () => {
+            const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const scrolled = (winScroll / height) * 100;
+            document.getElementById('scroll-progress').style.width = scrolled + '%';
+        });
+
+        // =========================================
+        // 4. MOUSE FOLLOW GLOW EFFECT
+        // =========================================
+        const mouseGlow = document.getElementById('mouse-glow');
+        document.addEventListener('mousemove', (e) => {
+            mouseGlow.style.left = e.clientX + 'px';
+            mouseGlow.style.top = e.clientY + 'px';
+        });
+
+        // =========================================
+        // 5. PARTICLE SYSTEM GENERATOR
+        // =========================================
+        function createParticles() {
+            const container = document.getElementById('particles-container');
+            const particleCount = 25;
+            const types = ['star', 'heart', 'balloon'];
+
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                const type = types[Math.floor(Math.random() * types.length)];
+                particle.classList.add('particle', type);
+                
+                // Random positioning and timing
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDuration = (Math.random() * 10 + 10) + 's';
+                particle.style.animationDelay = (Math.random() * 10) + 's';
+                
+                if (type === 'star') {
+                    particle.innerHTML = '<i class="fas fa-star"></i>';
+                } else if (type === 'heart') {
+                    particle.innerHTML = '<i class="fas fa-heart"></i>';
+                }
+                
+                container.appendChild(particle);
+            }
+        }
+        createParticles();
+
+        // =========================================
+        // 6. SCROLL REVEAL ANIMATIONS (Intersection Observer)
+        // =========================================
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                    observer.unobserve(entry.target); // Only animate once
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+        // =========================================
+        // 7. LIGHTBOX FUNCTIONALITY
+        // =========================================
+        function openLightbox(element) {
+            const img = element.querySelector('img');
+            const lightbox = document.getElementById('lightbox');
+            const lightboxImg = document.getElementById('lightbox-img');
+            
+            lightboxImg.src = img.src;
+            lightbox.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeLightbox() {
+            const lightbox = document.getElementById('lightbox');
+            lightbox.classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+
+        // Close lightbox with Escape key
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeLightbox();
+        });
+
+        // =========================================
+        // 8. RSVP FORM HANDLING
+        // =========================================
+        function handleRSVP(event) {
+            event.preventDefault();
+            
+            const form = document.getElementById('rsvpForm');
+            const successMsg = document.getElementById('successMessage');
+            const submitBtn = form.querySelector('.btn-submit');
+            
+            // Simulate loading
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+            submitBtn.disabled = true;
+            
+            setTimeout(() => {
+                form.style.display = 'none';
+                successMsg.style.display = 'block';
+                
+                // Trigger mini confetti for success
+                confetti({
+                    particleCount: 100,
+                    spread: 70,
+                    origin: { y: 0.6 },
+                    colors: ['#FFD700', '#FFF44F', '#FFFFFF']
+                });
+            }, 1500);
+        }
+
+        // =========================================
+        // 9. SMOOTH SCROLL FOR ANCHOR LINKS
+        // =========================================
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
